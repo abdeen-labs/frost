@@ -112,30 +112,20 @@ if [ "$HEAD_SHA" != "$(git -C "$REPO_ROOT" rev-parse origin/main)" ]; then
   exit 1
 fi
 
-# Scope to the shipping app target's build configurations: FrostTests carries
-# its own MARKETING_VERSION (1.0), so a project-wide grep reads the wrong one.
-# Match MARKETING_VERSION only inside a buildSettings block whose
-# PRODUCT_BUNDLE_IDENTIFIER is the release bundle id.
-PROJECT_VERSION="$(awk '
-  /buildSettings = \{/ { in_block = 1; version = ""; is_app = 0; next }
-  in_block && /MARKETING_VERSION = / {
-    version = $0
-    sub(/.*MARKETING_VERSION = /, "", version); sub(/;.*/, "", version)
-  }
-  in_block && /PRODUCT_BUNDLE_IDENTIFIER = dev\.abdeen\.frost;/ { is_app = 1 }
-  in_block && /^[[:space:]]*\};/ {
-    if (is_app && version != "") print version
-    in_block = 0
-  }
-' "$REPO_ROOT/Frost.xcodeproj/project.pbxproj" | sort -u)"
-if [ "$(printf '%s\n' "$PROJECT_VERSION" | wc -l | tr -d ' ')" != "1" ] \
-   || [ -z "$PROJECT_VERSION" ]; then
-  echo "error: could not read a single MARKETING_VERSION for the release target" >&2
-  echo "from project.pbxproj (got: ${PROJECT_VERSION:-none})." >&2
+# Read the shipping app target's Release value: FrostTests carries its own
+# MARKETING_VERSION (1.0), so a project-wide search reads the wrong one. Xcode's
+# xcodeproj tool prints the value as stored in the project file:
+#     Release: '2.2.3'
+PROJECT_VERSION="$(xcrun xcodeproj setting get MARKETING_VERSION \
+  --project "$REPO_ROOT/Frost.xcodeproj" --target Frost --config Release 2>/dev/null \
+  | sed -n "s/^  Release: '\\(.*\\)'\$/\\1/p" || true)"
+if [ -z "$PROJECT_VERSION" ]; then
+  echo "error: could not read the Frost target's Release MARKETING_VERSION" >&2
+  echo "from Frost.xcodeproj." >&2
   exit 1
 fi
 if [ "$PROJECT_VERSION" != "$VERSION" ]; then
-  echo "error: the exported app is $VERSION but project.pbxproj says" >&2
+  echo "error: the exported app is $VERSION but Frost.xcodeproj says" >&2
   echo "MARKETING_VERSION = $PROJECT_VERSION. Re-export from the committed source." >&2
   exit 1
 fi
