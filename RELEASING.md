@@ -41,16 +41,17 @@ by hand from `frost.abdeen.dev`.
    updates for every installed copy. (`publish-release.sh` also enforces this match
    automatically before signing, along with `stapler validate` and a
    Gatekeeper `spctl` assessment of the exported app.)
-4. **`gh auth login`**, and **wrangler**, Cloudflare's CLI, signed in to the
-   account that holds the `releases` bucket: `brew install wrangler`, then
-   `wrangler login`. The upload runs under that sign-in, so there is no key pair
-   to keep. No other checkout is needed; the release script uploads the
-   appcast itself.
+4. **`gh auth login`**, and **cf**, Cloudflare's CLI, signed in to the
+   account that holds the `releases` bucket: `brew install cloudflare-cli`,
+   then `cf auth login`. The upload runs under that sign-in, so there is no
+   key pair to keep. No other checkout is needed; the release script uploads
+   the appcast itself.
 5. **Appcast route**: `updates.abdeen.industries/frost/appcast.xml` (`SUFeedURL`)
    serves the bucket object `frost/appcast.xml`. The key is the URL path, so
    there is nothing to configure per app. The upload sets
-   `Content-Type: application/xml` and `Cache-Control: no-cache`, so clients
-   revalidate instead of reusing a stale appcast.
+   `Content-Type: application/xml`, and the update host serves it with
+   `Cache-Control: no-cache`, so clients revalidate instead of reusing a stale
+   appcast.
 6. **Site**: `frost.abdeen.dev`, deployed from the `frost.abdeen.dev` repo. It
    reads the appcast, so it doesn't need redeploying per version. It links only
    to DMGs under `github.com/abdeen-labs/frost/releases/download/`, which is
@@ -79,11 +80,11 @@ by hand from `frost.abdeen.dev`.
    export `Frost.app` to `~/Developer/exports`.
 5. **Run the release script** (builds the DMG, signs the appcast, creates the
    GitHub release, and uploads the appcast to the update host), signed in to
-   wrangler as in setup step 4:
+   cf as in setup step 4:
    ```sh
    scripts/publish-release.sh
    ```
-   It checks that wrangler can reach the bucket before building anything, so a
+   It checks that cf can reach the bucket before building anything, so a
    missing sign-in never leaves a release half-cut. Add `UPLOAD=0` to build +
    create the release but leave the signed appcast in `dist/appcast.xml` without
    uploading it.
@@ -92,8 +93,8 @@ by hand from `frost.abdeen.dev`.
    only the upload, then confirm the feed serves the new appcast:
    ```sh
    CLOUDFLARE_ACCOUNT_ID=5066c7b87b14cacd85077043db05ef6e \
-     wrangler r2 object put releases/frost/appcast.xml --remote \
-     --file dist/appcast.xml --content-type application/xml --cache-control no-cache
+     cf r2 objects put frost/appcast.xml --bucket-name releases \
+     --file dist/appcast.xml --content-type application/xml
    curl -fsSL https://updates.abdeen.industries/frost/appcast.xml | cmp - dist/appcast.xml
    ```
 6. **Verify**: open the GitHub release, confirm the `.dmg` downloads and opens
@@ -104,13 +105,13 @@ by hand from `frost.abdeen.dev`.
 ## What `publish-release.sh` does
 
 Tag is `v$MARKETING_VERSION`. It refuses to overwrite an existing release, and
-refuses to start until wrangler can reach the bucket unless `UPLOAD=0`. It builds
+refuses to start until cf can reach the bucket unless `UPLOAD=0`. It builds
 the DMG with dmgbuild (the window is `scripts/dmg/settings.py`, behind it the
 picture `scripts/dmg/draw-background.swift` draws; run that with `swift` to
 redraw it), checks the app inside is still signed, stapled, and taken by
 Gatekeeper, and runs `generate_appcast` with the GitHub asset URL as the download
 prefix, then `gh release create … <dmg>`, then uploads the appcast to
-the bucket as `frost/appcast.xml` (`wrangler r2 object put`) and reads
+the bucket as `frost/appcast.xml` (`cf r2 objects put`) and reads
 it back through `updates.abdeen.industries`, reporting success only once the
 public feed serves exactly that file. Last, it sets `version` and `sha256` in
 the tap's `Casks/frost.rb` and pushes the tap; with `UPLOAD=0` the cask is left

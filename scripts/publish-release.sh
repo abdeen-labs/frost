@@ -38,8 +38,8 @@
 #   DMGBUILD                    dmgbuild, which makes the DMG
 #                               (default: ~/.venvs/tools/bin/dmgbuild).
 #
-# Prereqs: gh (authenticated); wrangler (brew install wrangler), signed in with
-# `wrangler login` to the account that holds the bucket, unless UPLOAD=0;
+# Prereqs: gh (authenticated); cf (brew install cloudflare-cli), signed in with
+# `cf auth login` to the account that holds the bucket, unless UPLOAD=0;
 # Sparkle's tools (found in Xcode's DerivedData); and dmgbuild.
 
 set -euo pipefail
@@ -53,10 +53,11 @@ DMGBUILD="${DMGBUILD:-$HOME/.venvs/tools/bin/dmgbuild}"
 DIST_DIR="$REPO_ROOT/dist"
 # The update host's bucket. An object's key is its path on the host.
 BUCKET="releases"
-# wrangler, Cloudflare's CLI, from Homebrew (brew install wrangler), pointed
-# at the Cloudflare account that holds the bucket.
+# cf, Cloudflare's CLI, from Homebrew (brew install cloudflare-cli), pointed
+# at the Cloudflare account that holds the bucket. --quiet drops the banner it
+# prints on a terminal; errors still print.
 CLOUDFLARE_ACCOUNT="5066c7b87b14cacd85077043db05ef6e"
-wrangler() { CLOUDFLARE_ACCOUNT_ID="$CLOUDFLARE_ACCOUNT" command wrangler "$@"; }
+cf() { CLOUDFLARE_ACCOUNT_ID="$CLOUDFLARE_ACCOUNT" command cf --quiet "$@"; }
 
 if [ ! -d "$APP_PATH" ]; then
   echo "error: no Frost.app in $EXPORTS_DIR. Export a Developer ID-signed," >&2
@@ -133,17 +134,17 @@ fi
 # --- Upload access ----------------------------------------------------------
 # Checked before anything is built or released: a sign-in found missing only at
 # step 3 would leave a published GitHub release whose appcast never went out, so
-# no installed copy would ever be offered it. wrangler uploads under your
-# Cloudflare login; there is no key pair to keep.
+# no installed copy would ever be offered it. cf uploads under your Cloudflare
+# login; there is no key pair to keep.
 if [ "${UPLOAD:-1}" = "1" ]; then
-  if ! type -P wrangler >/dev/null; then
-    echo "error: the upload needs wrangler (brew install wrangler). Run with" >&2
+  if ! type -P cf >/dev/null; then
+    echo "error: the upload needs cf (brew install cloudflare-cli). Run with" >&2
     echo "UPLOAD=0 to build and release without uploading the appcast." >&2
     exit 1
   fi
-  if ! wrangler r2 bucket info "$BUCKET" >/dev/null; then
-    echo "error: wrangler can't reach the $BUCKET bucket (its error is above)." >&2
-    echo "Sign in with wrangler login (see RELEASING.md), or run with UPLOAD=0" >&2
+  if ! cf r2 buckets get "$BUCKET" >/dev/null; then
+    echo "error: cf can't reach the $BUCKET bucket (its error is above)." >&2
+    echo "Sign in with cf auth login (see RELEASING.md), or run with UPLOAD=0" >&2
     echo "to build and release without uploading the appcast." >&2
     exit 1
   fi
@@ -357,10 +358,11 @@ APPCAST_KEY="frost/appcast.xml"
 FEED_URL="https://updates.abdeen.industries/$APPCAST_KEY"
 if [ "${UPLOAD:-1}" = "1" ]; then
   echo "Uploading the appcast to $BUCKET/$APPCAST_KEY..."
-  # no-cache makes clients revalidate rather than reuse a stale appcast.
-  if ! wrangler r2 object put "$BUCKET/$APPCAST_KEY" --remote --file "$APPCAST" \
-    --content-type application/xml --cache-control no-cache >/dev/null; then
-    echo "error: uploading the appcast failed (wrangler's error is above)." >&2
+  # The update host serves it with Cache-Control: no-cache, so clients
+  # revalidate rather than reuse a stale appcast.
+  if ! cf r2 objects put "$APPCAST_KEY" --bucket-name "$BUCKET" --file "$APPCAST" \
+    --content-type application/xml >/dev/null; then
+    echo "error: uploading the appcast failed (cf's error is above)." >&2
     echo "The GitHub release exists; re-run only the upload (see RELEASING.md)." >&2
     exit 1
   fi

@@ -305,9 +305,9 @@ from an already signed, notarized, and stapled `Frost.app` exported to
 1. Builds `dist/Frost-<version>.dmg` and the EdDSA-signed `dist/appcast.xml`.
 2. Creates the GitHub Release `v<version>` and uploads the DMG there.
 3. Uploads the appcast to the update host's bucket as `frost/appcast.xml` with
-   `wrangler r2 object put`, then reads it back through
+   `cf r2 objects put`, then reads it back through
    `https://updates.abdeen.industries/frost/appcast.xml`, which serves that
-   object. This needs wrangler signed in to the bucket's account unless
+   object. This needs cf signed in to the bucket's account unless
    `UPLOAD=0`.
 
 The DMG lives on GitHub Releases; only the appcast lives on the update
