@@ -21,6 +21,10 @@ them for someone deciding whether to install the update.
 
 - Settings now links to the license of Sparkle, which Frost uses for updates.
 
+### Changed
+
+- Frost is now under the Mozilla Public License 2.0 instead of MIT. It's still free and open source.
+
 ## [2.2.3] - 2026-10-16
 
 ### Changed

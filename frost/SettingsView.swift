@@ -162,7 +162,7 @@ struct SettingsView: View {
                 } header: {
                     Text("About")
                 } footer: {
-                    Text("Frost is open source under the MIT license. It updates itself with Sparkle.")
+                    Text("Frost is open source under the Mozilla Public License 2.0. It updates itself with Sparkle.")
                         .foregroundStyle(.secondary)
                 }
             }
