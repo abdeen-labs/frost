@@ -156,6 +156,17 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            if let notices = Bundle.main.url(forResource: "LICENSE-THIRD-PARTY", withExtension: "txt") {
+                Section {
+                    Button("Third-Party Licenses") { NSWorkspace.shared.open(notices) }
+                } header: {
+                    Text("About")
+                } footer: {
+                    Text("Frost is open source under the MIT license. It updates itself with Sparkle.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+
             Section {
                 Button("Quit Frost") { NSApp.terminate(nil) }
             }

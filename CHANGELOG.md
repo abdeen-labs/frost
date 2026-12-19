@@ -17,6 +17,10 @@ them for someone deciding whether to install the update.
      "## [x.y.z] - YYYY-MM-DD" heading just below, so the entries fall under it;
      then repoint the [Unreleased] link and add a compare-link at the bottom. -->
 
+### Added
+
+- Settings now links to the license of Sparkle, which Frost uses for updates.
+
 ## [2.2.3] - 2026-10-16
 
 ### Changed

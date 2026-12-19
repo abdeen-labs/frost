@@ -116,4 +116,5 @@ For architecture, safety requirements, and build instructions, see
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). Sparkle, which Frost uses for updates, keeps its own license in
+[LICENSE-THIRD-PARTY.txt](frost/LICENSE-THIRD-PARTY.txt).
