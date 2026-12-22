@@ -14,7 +14,7 @@ Two independent trust layers ship a release. Don't conflate them:
 |---|---|
 | `Frost-x.y.z.dmg` (notarized) | GitHub Releases (`github.com/abdeen-labs/frost`) |
 | `appcast.xml` (EdDSA-signed) | Object `frost/appcast.xml` in the update host's Cloudflare R2 bucket `releases`, served at `updates.abdeen.industries/frost/appcast.xml` |
-| Site and download link | `frost.abdeen.dev` — the `github.com/abdeen-labs/frost.abdeen.dev` repo. Its Worker reads the appcast every 10 minutes, fills the newest release into the page, and redirects `frost.abdeen.dev/download` to that release's DMG |
+| Site and download link | `frost.abdeen.dev` — `frost/` in the private `github.com/abdeen-labs/app-sites` repo. Its Worker reads the appcast every 10 minutes, fills the newest release into the page, and redirects `frost.abdeen.dev/download` to that release's DMG |
 | Homebrew cask | `Casks/frost.rb` in `github.com/abdeen-labs/homebrew-tap` (`brew install --cask abdeen-labs/tap/frost`); pins the version and the GitHub DMG's SHA-256 |
 
 The update host answers every `GET /<app>/<file>` with the bucket object
@@ -52,9 +52,9 @@ by hand from `frost.abdeen.dev`.
    `Content-Type: application/xml`, and the update host serves it with
    `Cache-Control: no-cache`, so clients revalidate instead of reusing a stale
    appcast.
-6. **Site**: `frost.abdeen.dev`, deployed from the `frost.abdeen.dev` repo. It
-   reads the appcast, so it doesn't need redeploying per version. It links only
-   to DMGs under `github.com/abdeen-labs/frost/releases/download/`, which is
+6. **Site**: `frost.abdeen.dev`, deployed from `frost/` in the private
+   `app-sites` repo. It reads the appcast, so it doesn't need redeploying per
+   version. It links only to DMGs under `github.com/abdeen-labs/frost/releases/download/`, which is
    where the release script puts them. `abdeen.dev/frost` permanently redirects
    to it.
 7. **Push access to the tap** over SSH:
