@@ -17,13 +17,17 @@ them for someone deciding whether to install the update.
      "## [x.y.z] - YYYY-MM-DD" heading just below, so the entries fall under it;
      then repoint the [Unreleased] link and add a compare-link at the bottom. -->
 
+## [2.2.4] - 2026-12-26
+
 ### Added
 
 - Settings now links to the license of Sparkle, which Frost uses for updates.
+- If you use Little Snitch, it now shows what each of Frost's connections is for. Frost only goes online to check for updates and download them.
 
 ### Changed
 
 - Frost is now under the Mozilla Public License 2.0 instead of MIT. It's still free and open source.
+- Updated Sparkle to 2.11.1.
 
 ## [2.2.3] - 2026-10-16
 
@@ -181,7 +185,8 @@ Initial public release.
 - Pointer stays pinned while the screen is locked.
 - Sparkle-based automatic updates.
 
-[Unreleased]: https://github.com/abdeen-labs/frost/compare/v2.2.3...HEAD
+[Unreleased]: https://github.com/abdeen-labs/frost/compare/v2.2.4...HEAD
+[2.2.4]: https://github.com/abdeen-labs/frost/compare/v2.2.3...v2.2.4
 [2.2.3]: https://github.com/abdeen-labs/frost/compare/v2.2.2...v2.2.3
 [2.2.2]: https://github.com/abdeen-labs/frost/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/abdeen-labs/frost/compare/v2.2...v2.2.1
