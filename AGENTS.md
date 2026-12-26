@@ -285,7 +285,7 @@ Important project settings:
   installed copy without fighting over the same Accessibility (TCC) grant:
   Debug builds use `dev.abdeen.frost.debug` and display as "Frost (Dev)";
   Release keeps `dev.abdeen.frost` / "Frost". Grant Accessibility to each once.
-- Sparkle is resolved through Swift Package Manager (currently 2.9.3).
+- Sparkle is resolved through Swift Package Manager (2.11.1 or later).
 - `PrivacyInfo.xcprivacy` is bundled from the synchronized `frost` folder.
 
 ## Release packaging

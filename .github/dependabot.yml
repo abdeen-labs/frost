@@ -1,4 +1,4 @@
-# Keeps the SHA-pinned actions in .github/workflows/ current.
+# Moves the actions in .github/workflows/ to new major versions.
 # NOTE: Sparkle (the app's only library dependency) is managed by the Xcode
 # project, which Dependabot's swift ecosystem does not read — Sparkle updates
 # stay manual. Watch https://github.com/sparkle-project/Sparkle/releases.
